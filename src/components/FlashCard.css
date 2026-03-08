@@ -1,0 +1,86 @@
+/* src/components/FlashCard.css */
+
+/* ── Page container ──────────────────────────────────── */
+.flash-card-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.flash-card-container h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.flash-card-container h4,
+.flash-card-container h5 {
+  margin: 0;
+  opacity: 0.7;
+  font-weight: 400;
+}
+
+/* ── 3D flip wrapper ─────────────────────────────────── */
+.flash-card-wrapper {
+  width: 560px;
+  height: 340px;
+  perspective: 1000px;
+  cursor: pointer;
+  margin-top: 1.5rem;
+}
+
+/* ── Inner rotating container ────────────────────────── */
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s ease;
+}
+
+.card-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+/* ── Shared face styles ──────────────────────────────── */
+.card-front,
+.card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  box-sizing: border-box;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ── Front: indigo-violet gradient ───────────────────── */
+.card-front {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+}
+
+/* ── Back: teal gradient, rotated to face away ───────── */
+.card-back {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  transform: rotateY(180deg);
+}
+
+/* ── Hint text on front ──────────────────────────────── */
+.card-front::after {
+  content: "click to flip";
+  position: absolute;
+  bottom: 0.75rem;
+  font-size: 0.75rem;
+  opacity: 0.5;
+  letter-spacing: 0.05em;
+}
