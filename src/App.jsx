@@ -5,48 +5,72 @@ import './App.css'
 import FlashCard from './components/FlashCard'
 import NavControl from './components/NavControl'
 import cards from './data/cards'
+import AnswerInput from './components/AnswerInput'
+
+const shuffleIndices = (length) => {
+  const arr = Array.from({ length }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 function App() {
-  const initialIndex = Math.floor(Math.random() * cards.length)
+  const [shuffled, setShuffled] = useState(() => Array.from({ length: cards.length }, (_, i) => i));
+  const [pos, setPos] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [currentIndex, setIndex] = useState(initialIndex);
-  const [count, setCount] = useState(0);
-  const [seen, setSeen] = useState(new Set([initialIndex]));
+  const [hasChecked, setHasChecked] = useState(false);
+
+  const currentIndex = shuffled[pos];
+  const count = pos;
 
   const handleFlip = () => {
-    setIsFlipped(!isFlipped)
+    setIsFlipped(!isFlipped);
   }
 
   const handleNext = () => {
-    let randomIndex;
-    do {
-      randomIndex = Math.floor(Math.random() * cards.length);
-    } while (seen.has(randomIndex) && seen.size < cards.length);
-
-    setSeen(new Set([...seen, randomIndex]));
-    setIndex(randomIndex);
+    setPos(pos + 1);
     setIsFlipped(false);
-    setCount(count + 1);
+    setHasChecked(false);
   }
 
-  if (count === 10) {
+  const handlePrev = () => {
+    if (pos > 0) {
+      setPos(pos - 1);
+      setIsFlipped(false);
+      setHasChecked(false);
+    }
+  }
+
+  const handleShuffle = () => {
+    setShuffled(shuffleIndices(cards.length));
+    setPos(0);
+    setIsFlipped(false);
+    setHasChecked(false);
+  }
+
+  if (pos === cards.length) {
     return (
       <div className="app-container complete-container">
         <div className="complete-emoji">🎉</div>
-        <h2>You've completed all 10 cards!</h2>
+        <h2>You've completed all {cards.length} cards!</h2>
         <p>Great work — chemistry mastered for today.</p>
-        <button className="btn-restart" onClick={() => { setCount(0); setIsFlipped(false); setSeen(new Set([initialIndex])); }}>
+        <button className="btn-restart" onClick={() => { setShuffled(shuffleIndices(cards.length)); setPos(0); setIsFlipped(false); setHasChecked(false); }}>
           Restart ↺
         </button>
       </div>
     );
   }
 
+
   return (
     <div className = "app-container">
-      <FlashCard card={cards[currentIndex]} isFlipped={isFlipped} onFlip = {handleFlip} count = {count}/>
+      <FlashCard card={cards[currentIndex]} isFlipped={isFlipped} onFlip={handleFlip} count={count} canFlip={hasChecked}/>
 
-      <NavControl onNext={handleNext} isFlipped={isFlipped}/>
+      <NavControl onPrev={handlePrev} onNext={handleNext} isFlipped={isFlipped} hasChecked={hasChecked} page={pos} onShuffle={handleShuffle}/>
+
+      <AnswerInput card={cards[currentIndex]} onChecked={() => setHasChecked(true)}/>
     </div>
   );
 }

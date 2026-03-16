@@ -84,3 +84,7 @@
   opacity: 0.5;
   letter-spacing: 0.05em;
 }
+
+.flash-card-wrapper.locked {
+  cursor: not-allowed;
+}
